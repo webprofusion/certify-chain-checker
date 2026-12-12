@@ -1,439 +1,240 @@
-<!DOCTYPE html>
-<title>Quick Chain Check - Powered by Certify The Web</title>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificate Chain Checker | Certify The Web</title>
 <style>
-    *,
-    body {
-        font-family: Arial, Helvetica, sans-serif;
-    }
-
-    body {
-        font-size: 10pt;
-        padding: 2em;
-        max-width: 800px;
-        color: #383838;
-    }
-
-    .logo {
-        float: left;
-        margin-top: 0.6em;
-        padding-right: 1em;
-        height: 32px;
-    }
-
-    .progress-indicator {
-        /*https://github.com/SamHerbert/SVG-Loaders/edit/master/svg-loaders/rings.svg*/
-        background-image: url("data:image/svg+xml,%3C!-- By Sam Herbert (@sherb), for everyone. More @ http://goo.gl/7AJzbL --%3E%3Csvg width='45' height='45' viewBox='0 0 45 45' xmlns='http://www.w3.org/2000/svg' stroke='%23fff'%3E%3Cg fill='none' fill-rule='evenodd' transform='translate(1 1)' stroke-width='2'%3E%3Ccircle cx='22' cy='22' r='6' stroke-opacity='0'%3E%3Canimate attributeName='r' begin='1.5s' dur='3s' values='6;22' calcMode='linear' repeatCount='indefinite' /%3E%3Canimate attributeName='stroke-opacity' begin='1.5s' dur='3s' values='1;0' calcMode='linear' repeatCount='indefinite' /%3E%3Canimate attributeName='stroke-width' begin='1.5s' dur='3s' values='2;0' calcMode='linear' repeatCount='indefinite' /%3E%3C/circle%3E%3Ccircle cx='22' cy='22' r='6' stroke-opacity='0'%3E%3Canimate attributeName='r' begin='3s' dur='3s' values='6;22' calcMode='linear' repeatCount='indefinite' /%3E%3Canimate attributeName='stroke-opacity' begin='3s' dur='3s' values='1;0' calcMode='linear' repeatCount='indefinite' /%3E%3Canimate attributeName='stroke-width' begin='3s' dur='3s' values='2;0' calcMode='linear' repeatCount='indefinite' /%3E%3C/circle%3E%3Ccircle cx='22' cy='22' r='8'%3E%3Canimate attributeName='r' begin='0s' dur='1.5s' values='6;1;2;3;4;5;6' calcMode='linear' repeatCount='indefinite' /%3E%3C/circle%3E%3C/g%3E%3C/svg%3E");
-        color: whitesmoke;
-        background-repeat: no-repeat;
-        height: 64px;
-        width: 64px;
-        background-color: #000;
-        margin-top: 1em;
-        padding-left: 4em;
-        padding-top: 1em;
-        filter: invert();
-    }
-
-    table {
-        border: 1px solid gainsboro;
-        border-collapse: collapse;
-        min-width: 800px;
-    }
-
-    td {
-        border: 1px solid gainsboro;
-        padding: 4px;
-    }
-
-    .tagline {
-        font-size: 8pt;
-
-        margin-left: 16em;
-        margin-top: 0;
-    }
-
-    .tagline,
-    .tagline a {
-        color: rgb(116, 116, 116);
-    }
-
-    h1,
-    h2,
-    h3,
-    h3 {
-        margin-bottom: 0;
-        margin-top: 0.3em;
-        font-weight: 200;
-        white-space: normal;
-    }
-
-    .error-notice,
-    .legacy-notice,
-    .modern-notice,
-    .success-notice,
-    .warning-notice {
-
-        padding: 0.8em;
-        overflow: auto;
-        margin-top: 1em;
-        margin-bottom: 1em;
-    }
-
-    .error-notice p,
-    .legacy-notice p,
-    .modern-notice p,
-    .warning-notice p {
-        margin: 0;
-        white-space: normal;
-    }
-
-    .warning-notice {
-        background-color: #ffb963;
-        color: #380000;
-        font-weight: bold;
-    }
-
-    .error-notice {
-        background-color: #ffe2e2;
-        color: #980000;
-    }
-
-    .legacy-notice {
-        background-color: #ffb55c;
-        color: #380000;
-        font-weight: bold;
-    }
-
-    .modern-notice {
-        background-color: #ffe5b6;
-        color: #313131;
-    }
-
-    .success {
-        color: darkgreen;
-    }
-
-    .warning {
-        color: darkorange;
-        font-weight: bold;
-    }
-
-    .error {
-        color: darkred;
-        font-weight: bold;
-    }
-
-    hr {
-        border-top: 1px solid rgb(212 212 212);
-        margin-top: 1em;
-    }
-
-    .chain-summary {
-        font-weight: 600;
-        border: 1px solid #e4e4e4;
-        padding: 1em;
-        background-color: #f7f7f7;
-        white-space: normal;
-    }
-
-    .chain-item {
-        font-size: 8pt;
-        border: 1px solid #e4e4e4;
-        padding: 1em;
-        background-color: #fbfbfb;
-        margin-bottom: 1em;
-        box-shadow: 1px 2px 8px 0 #dcdcdc;
-    }
-
-    .chain-item label {
-        font-weight: 600;
-        min-width: 64px;
-        display: inline-block;
-    }
+*{box-sizing:border-box}
+body{margin:0;background:white;color:#202c38;font:16px/1.5 "Segoe UI",system-ui,sans-serif;overflow-wrap:anywhere}
+main,header{width:min(860px,90%);margin:auto}
+header{padding:20px 0;border-bottom:1px solid #d1dae3}
+header a{display:inline-flex;align-items:center;gap:10px;color:#163f64;font-size:19px;font-weight:600;text-decoration:none;vertical-align:middle}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.2;font-weight:600;margin:32px 0 24px}
+h2{font-size:21px;font-weight:600;margin:0 0 6px}
+h3{font-size:16px;margin:18px 0 6px}
+small,dt,footer,p,.meta{color:#506173}
+small,footer,.meta{font-size:14px}
+p{margin:4px 0 14px}
+label,summary,strong{font-weight:600}
+.row{display:flex;gap:10px;margin:6px 0}
+input,button{border:1px solid #8595a6;border-radius:4px;padding:10px 14px;font:inherit;min-width:0}
+input{flex:1;color:inherit}
+button{background:#075da8;color:white;border:none;cursor:pointer;font-weight:600;padding-inline:22px}
+button:hover{background:#064b86}
+button:disabled{opacity:.7;cursor:wait}
+:focus-visible{outline:2px solid #0871c9;outline-offset:3px}
+.promotion{margin:16px 0 0;font-size:15px}
+.promotion a,.report-meta a{color:#075da8;text-underline-offset:3px}
+.report-meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
+#progress:not(:empty){margin-top:16px}
+section,footer,#report>details{margin-top:28px;border-top:1px solid #cbd5df;padding-top:20px}
+details{padding:10px 0;border-top:1px solid #e3e8ed}
+summary{cursor:pointer;color:#075da8}
+summary:hover{text-decoration:underline}
+.cert{display:inline-grid;grid-template-columns:minmax(0,1fr) 9rem 11rem;align-items:baseline;gap:8px;width:calc(100% - 24px);vertical-align:top}
+.meta{font-weight:400}
+dl{display:grid;grid-template-columns:180px minmax(0,1fr);gap:6px 16px;margin:12px 0}
+details dl{margin-left:20px;font-size:15px}
+dd{margin:0}
+ul{padding-left:22px}
+li{margin:6px 0}
+.OK{color:#146641}
+.pq-success,.pq-warning,.browser-warning{margin-top:16px;padding:12px 16px;border:1px solid;border-radius:4px}
+.pq-success{background:#edf8f0;border-color:#afd8ba;color:#14532d}
+.pq-warning,.browser-warning{background:#fff8e6;border-color:#e7ce90;color:#714600}
+.browser-warning a{color:inherit}
+.browser-warning div{margin-top:6px}
+.pq-success strong,.pq-warning strong{display:block;margin-bottom:3px}
+.Warning{color:#895000}
+.Error{color:#ae2525}
+pre{overflow:auto;max-height:420px}
+footer{margin-bottom:40px}
+@media(max-width:640px){
+    .row{flex-direction:column}
+    dl{display:block}
+    dt{margin-top:10px;font-size:14px}
+    .cert{grid-template-columns:auto 1fr;gap:2px 12px}
+    .cert strong{grid-column:1/-1}
+}
 </style>
+<header><a href="https://certifytheweb.com"><img src="https://certifytheweb.com/images/icon.png" height="32" alt="">Certify The Web</a></header>
+<main>
+<h1>Certificate chain checker</h1>
 
-<body onload="startup()">
-    <img src="https://certifytheweb.com/images/icon.png" class="logo"/>
-    <h1> Quick Chain Checker</h1>
-    <h4 class="tagline">Powered by <a href="https://certifytheweb.com">Certify The Web</a>
-    </h4>
-    <p>Your web server certificate chain affects how trusted your website certificate is by browsers and devices. To perform a quick check of your servers certificate chain, enter your domain:</p>
-    <input type="text" id="domain" placeholder="Your domain e.g. example.com, without http:// or https:// prefix">
-    <button onclick="checkChain()">Check Chain</button>
-    <hr/>
-    <div id="progress" class="progress-indicator" style="display:none;">Scanning..</div>
-
-    <pre id="results"></pre>
-    <pre id="results-json" style="display: none;"></pre>
-
-    <p style="margin-top:4em;">
-        <small>
-            <strong>Note: This tool will only show your current chain as our client code sees it and applies some ACME CA (Let's Encrypt etc) related checks. It will not validate your entire chain and will assume clients know commonly trusted root certificates. For alternative full chain checking tools (including missing intermediates), see <a href="https://docs.certifytheweb.com/docs/kb/kb-202109-letsencrypt#chain-checking" target="_blank">https://docs.certifytheweb.com/docs/kb/kb-202109-letsencrypt#chain-checking</a>
-            </strong>
-        </small>
-    </p>
-    <p>
-        <small>This optimistically named tool is sponsored by Certify The Web - ACME Certificate Management UI. <a href="https://certifytheweb.com" target="_blank">certifytheweb.com</a>
-        </small>
-    </p>
-
-    <script>
-        var warningCerts = [
-            {
-                serial: "400175048314A4C8218C84A90C16CDDF",
-                name: "R3 cross-signed by IdenTrust",
-                description: "This certificate must not be present in your chain. Immediate action is required. See https://docs.certifytheweb.com/docs/kb/kb-202109-letsencrypt/"
-            }
-        ];
-
-        var chainClassifications = [
-            {
-                name: "Let's Encrypt Legacy Chain (Supports older devices)",
-                description: "This Let's Encrypt chain includes the expired DST Root CA X3 in order to remain compatible with older operating system such as Android 7.0 and lower.",
-                serials: ["44AFB080D6A327BA893039862EF8406B"],
-                status: "OK:Legacy"
-            }, {
-                name: "Let's Encrypt Legacy Chain (Supports older devices)",
-                description: "This Let's Encrypt chain includes the expired DST Root CA X3 in order to remain compatible with older operating system such as Android 7.0 and lower.",
-                serials: ["4001772137D4E942B8EE76AA3C640AB7"],
-                status: "OK:Legacy"
-            }, {
-                name: "Let's Encrypt Modern Chain (May not support some older devices)",
-                description: "This Let's Encrypt chain uses the newer ISRG Root X1 root, which is trusted by current operating systems. This chain may cause issues for some old devices, particularly Android 7.1 and lower.",
-                serials: ["008210CFB0D240E3594463E0BB63828B00"],
-                status: "OK:Modern"
-            }, {
-                name: "Let's Encrypt Modern Chain (May not support some older devices)",
-                description: "This Let's Encrypt chain uses the newer ISRG Root X1 root, which is trusted by current operating systems. This chain may cause issues for some old devices, particularly Android 7.1 and lower.",
-                serials: ["00912B084ACF0C18A753F6D62E25A75F5A"],
-                status: "OK:Modern"
-            }, {
-                name: "Let's Encrypt E1 > ISRG Root X2 (ECDSA) Short Chain (May not support some older devices)",
-                description: "This Let's Encrypt chain uses the newer ISRG Root X2 root, which is trusted by many current operating systems, but not all. This chain may cause issues for some old devices.",
-                serials: [
-                    "00B3BDDFF8A7845BBCE903A04135B34A45", "41D29DD172EAEEA780C12C6CE92F8752"
-                ],
-                status: "OK:ECDSA"
-            }, {
-                name: "Let's Encrypt (ECDSA) Long Chain (May not support some older devices)",
-                description: "This Let's Encrypt chain uses the newer ISRG Root X1 root, which is trusted by current operating systems. This chain may cause issues for some old devices.",
-                serials: [
-                    "079E492886376FD40848C23FC631E463", "008210CFB0D240E3594463E0BB63828B00"
-                ],
-                status: "OK:ECDSA"
-            }, {
-                name: "Let's Encrypt Mixed Chain (Out of order)",
-                description: "This chain has been incorrectly resolved. Consider settings ISRG Root X1 as your preferred issuer in your ACME client to resolve chain ambiguity.",
-                serials: [
-                    "4001772137D4E942B8EE76AA3C640AB7", "912B084ACF0C18A753F6D62E25A75F5A"
-                ],
-                status: "Error"
-            }
-        ];
-
-        function checkDomain(domain, showResults) {
-            fetch('https://chaincheckergo.azurewebsites.net/api/checkchain?name=' + domain)
-                .then(response => response.json())
-                .then((data) => {
-                    hideProgress();
-                    var json = JSON.stringify(data, null, 2);
-                    if (showResults) {
-                        document
-                            .getElementById("results-json")
-                            .innerText = json;
-                        formatResults(data);
-                    }
-                });
+<form>
+<label for="host">Hostname or URL</label>
+<div class="row"><input id="host" placeholder="www.example.com" autocomplete="off" autocapitalize="none" spellcheck="false" required><button>Check chain</button></div>
+<small>Enter a public website. The checker connects over HTTPS on port 443.</small>
+</form>
+<p class="promotion"><a href="https://certifytheweb.com">Manage your post-quantum key &amp; certificate deployments with a self-hosted Certify Management Hub</a></p>
+<div role="status" id="progress"></div>
+<div id="report"></div>
+<footer>The checker uses Mozilla's trusted roots. Your browser may trust different roots or have a cached copy of an intermediate certificate. This check excludes revocation and Certificate Transparency compliance.</footer>
+</main>
+<script>
+const form=document.querySelector('form'), button=form.querySelector('button');
+const progress=document.querySelector('#progress'), output=document.querySelector('#report');
+function node(parent,tag,text){
+    const el=document.createElement(tag);
+    if(text!==undefined) el.textContent=text;
+    parent.append(el);
+    return el;
+}
+function panel(title){
+    const section=node(output,'section');
+    node(section,'h2',title);
+    return section;
+}
+function fields(parent,values){
+    const dl=node(parent,'dl');
+    for(const [key,value] of Object.entries(values)){
+        node(dl,'dt',key);
+        node(dl,'dd',value);
+    }
+}
+function utc(value){
+    return new Date(value).toUTCString().replace('GMT','UTC');
+}
+function certificate(parent,c,index,affected){
+    const d=node(parent,'details');
+    const row=node(node(d,'summary'),'span');
+    row.className='cert';
+    const name=node(row,'strong',(index+1)+'. '+(c.name||'Unnamed certificate'));
+    node(row,'span',c.type).className='meta';
+    const expiry=new Date(c.expiryDate).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
+    const date=node(row,'span',c.status==='OK'?'Expires '+expiry:c.status);
+    date.className=c.status==='OK'?'meta':c.status==='Expiring'?'Warning':'Error';
+    if(affected.has(c.thumbprint)){
+        node(name,'small',' (P-256 CA key)').className='Warning';
+    }
+    fields(d,{
+        'Source':c.sentByServer?'Server':'Trust store',
+        'Issuer':c.issuer,'Valid from':utc(c.startDate),'Expires':utc(c.expiryDate),
+        'Public key':c.publicKey,'Signature algorithm':c.signatureAlgorithm,
+        'Serial number (hex)':c.serial,'SHA-256 fingerprint':c.thumbprint,'SPKI SHA-256':c.spkiSha256,
+        'Size':c.derBytes+' bytes',...(c.dnsNames?{'DNS names':c.dnsNames.join(', ')}:{})
+    });
+}
+function browserAdvice(parent,r){
+    const advice=r.browserCompatibility;
+    const affected=new Set();
+    if(!advice) return affected;
+    if(advice.guidance){
+        const card=node(parent,'aside');
+        card.className='browser-warning';
+        node(card,'strong','Browser compatibility');
+        const deadline=new Date(advice.deadline).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
+        const policy=node(card,'div');
+        node(policy,'a','Chrome').href='https://blog.google/security/keeping-https-connections-safe-in-chrome/';
+        policy.append(' and ');
+        node(policy,'a','Microsoft Edge').href='https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/';
+        policy.append(' announced '+deadline+' as the deadline for phasing out P-256 CA keys in public certificate chains. This also applies to WebView2.');
+        const list=node(card,'ul');
+        for(const check of advice.pathChecks){
+            const path=r.verifiedPaths[check.path-1];
+            const names=path.filter(c=>check.affectedCaThumbprints.includes(c.thumbprint)).map(c=>{
+                affected.add(c.thumbprint);
+                return c.name+' ('+c.type.toLowerCase()+')';
+            });
+            node(list,'li',names.length?'Path '+check.path+' uses P-256 for '+names.join(', ')+'.':'Path '+check.path+' has no P-256 CA keys.');
         }
+        node(card,'div',advice.guidance);
+        node(card,'div','These paths use Mozilla roots. Browser trust stores can differ.');
+    }
+    if(advice.leafAdvice) node(parent,'p',advice.leafAdvice);
+    return affected;
+}
+function render(r){
+    if(!r.chainItems?.length) throw Error(r.summary || 'The server sent no certificate.');
+    if(!r.verifiedPaths) throw Error('The checker returned an incomplete report. Please try again later.');
+    const verdict=panel(r.domain);
+    node(verdict,'strong',r.summary).className=r.status;
+    fields(verdict,{'Hostname':r.hostnameMatches?'Matches certificate':'Does not match certificate','Trust path':r.pathValid?'Verified':'Could not verify'});
+    if(r.findings.length){
+        const list=node(verdict,'ul');
+        for(const message of r.findings) node(list,'li',message);
+    }
+    if(r.notes?.length){
+        node(verdict,'h3','Chain compatibility');
+        for(const message of r.notes) node(verdict,'p',message);
+    }
+    const meta=node(verdict,'div');
+    meta.className='report-meta';
+    node(meta,'small','Checked '+utc(r.checkedAt));
+    const link=node(meta,'a','Link to this report');
+    link.href='?host='+encodeURIComponent(r.domain);
+    link.title='Run a fresh check for '+r.domain;
+    const affected=browserAdvice(verdict,r);
 
-        function diagnoseChain(result) {
-            var diagnosis = {
-                title: "Summary",
-                summary: "Certificate Chain OK",
-                status: "OK",
-                hasExpiredItems: false,
-                hasLegacyCompat: false
-            };
+    const pqExchange=['Hybrid ML-KEM negotiated','ML-KEM negotiated'].includes(r.postQuantum);
+    const pqKey=r.chainItems[0].publicKey==='ML-DSA';
+    if(pqExchange || pqKey){
+        const card=node(verdict,'aside');
+        card.className='pq-success';
+        node(card,'strong',pqExchange?'Post-quantum key exchange negotiated':'Post-quantum certificate key');
+        if(pqExchange) node(card,'div','This connection used '+r.keyExchange+'.');
+        if(pqKey) node(card,'div','The server certificate uses an ML-DSA public key.');
+    }
+    if(r.postQuantum==='Not observed'){
+        const card=node(verdict,'aside');
+        card.className='pq-warning';
+        node(card,'strong','No post-quantum key exchange on this connection');
+        const upgrade=r.tlsVersion==='TLS 1.2'
+            ?'Consider enabling TLS 1.3 with hybrid key exchange such as X25519MLKEM768.'
+            :'Check whether you can enable hybrid key exchange such as X25519MLKEM768.';
+        node(card,'div',upgrade+' Review the TLS settings on your web server, load balancer or CDN. Other clients may already negotiate a hybrid exchange.');
+    }
 
-            if (result.chainItems.length == 0) {
-                diagnosis.summary = "No certificate chain to diagnose";
-                diagnosis.status = "Error"
-            }
+    const served=panel('Certificates sent by the server');
+    const count=r.chainItems.length;
+    node(served,'p',(count===1?'1 certificate':count+' certificates in the order received')+' ('+r.servedDerBytes.toLocaleString('en-GB')+' bytes).');
+    r.chainItems.forEach((c,i)=>certificate(served,c,i,affected));
 
-            if (result.chainItems[0].status == "Expired") {
-                diagnosis.title = "Certificate has expired";
-                diagnosis.summary = "This certificate has expired and should be renewed.";
-                diagnosis.status = "Error"
-            }
+    if(r.verifiedPaths.length){
+        const paths=panel(r.verifiedPaths.length===1?'Verified trust path':'Verified trust paths');
+        r.verifiedPaths.forEach((path,j)=>{
+        if(r.verifiedPaths.length>1 || affected.size) node(paths,'h3','Path '+(j+1));
+        path.forEach((c,i)=>certificate(paths,c,i,affected));
+        });
+    }
 
-            if (result.chainItems[0].status == "Expiring") {
-                diagnosis.title = "Certificate will expire soon";
-                diagnosis.summary = "This certificate will expires soon and should be renewed.";
-                diagnosis.status = "Warning"
-            }
+    const tls=panel('TLS connection');
+    fields(tls,{'Protocol':r.tlsVersion,'Cipher suite':r.cipherSuite,'Key exchange':r.keyExchange,
+        'Post-quantum exchange':r.postQuantum,'ALPN':r.alpn||'None','OCSP staple':r.ocspStapling?'Present (unverified)':'Absent',
+        'SCTs sent over TLS':r.tlsSctCount});
+    const raw=node(output,'details');
+    node(raw,'summary','View JSON report');
+    node(raw,'pre',JSON.stringify(r,null,2));
+}
+form.onsubmit=async event=>{
+    event.preventDefault();
+    output.replaceChildren();
+    button.disabled=true;
+    progress.className='';
+    progress.textContent='Checking the certificate chain...';
+    try{
+        const input=document.querySelector('#host').value.trim();
+        const address=/^https?:\/\//i.test(input)?input:'https://'+input;
+        if(!input || !URL.canParse(address)) throw Error('Enter a valid hostname or URL.');
+        const url=new URL(address);
+        if(url.username||url.password||url.port) throw Error('Enter a hostname without credentials or a custom port.');
+        const base=['localhost','127.0.0.1'].includes(location.hostname)?'':'https://chaincheckergo.azurewebsites.net';
+        const response=await fetch(base+'/api/checkchain?v=2&name='+encodeURIComponent(url.hostname),{signal:AbortSignal.timeout(20000),cache:'no-store'});
+        const result=await response.json();
+        progress.textContent='';
+        render(result);
+    }catch(e){
+        progress.className='Error';
+        if(e.name==='TimeoutError') progress.textContent='The check timed out. Try again.';
 
-            for (var w of warningCerts) {
-                if (result.chainItems.find(c => c.serial == w.serial)) {
-                    diagnosis.title = "Action Required";
-                    diagnosis.summary = w.name + ": " + w.description;
-                    diagnosis.hasExpiredItems = true;
-                    diagnosis.status = "Error";
-                }
-            }
-
-            for (var classification of chainClassifications) {
-
-                var matched = false;
-                if (result.chainItems.length >= 2) {
-
-                    if (classification.serials[classification.serials.length - 1].toUpperCase().endsWith(result.chainItems[result.chainItems.length - 1].serial.toUpperCase())) {
-                        if (classification.serials.length == 1) {
-                            matched = true;
-                        }
-
-                        if (!matched && classification.serials.length > 1) {
-                            if (classification.serials[classification.serials.length - 2].toUpperCase().endsWith(result.chainItems[result.chainItems.length - 2].serial.toUpperCase())) {
-                                matched = true;
-                            }
-                        }
-
-                        // chain match
-                        if (matched && diagnosis.status == "OK") {
-                            diagnosis.title = classification.name;
-                            diagnosis.status = classification.status;
-                            diagnosis.summary = classification.description
-                        } else if (matched && classification.status.startsWith("Error")) {
-                            diagnosis.title = classification.name;
-                            diagnosis.status = classification.status;
-                            diagnosis.summary = classification.description
-                        }
-                    }
-                }
-            }
-
-            return diagnosis;
-        }
-
-        function formatResults(result) {
-
-            if (result.chainItems.length == 0) {
-                document
-                    .getElementById("results")
-                    .innerHTML = "<div class='error-notice'><p>" + result.summary + "</p></div>";
-                return;
-            } else {
-                var chainSummary = result
-                    .chainItems
-                    .map(c => c.name)
-                    .join(" ▶▶ ");
-
-                if (result.chainItems.length > 1) {
-                    var lastItem = result.chainItems[result.chainItems.length - 1];
-                    if (lastItem.issuer != lastItem.name) {
-                        chainSummary += " ▶▶ [" + lastItem.issuer + "]"
-                    }
-                }
-
-                result.summary = chainSummary;
-            }
-
-            var diagnostic = "";
-
-            var diagnosis = diagnoseChain(result);
-            if (diagnosis.status == "OK") {
-                diagnostic = "<div class='success-notice'>" + diagnosis.summary + "</div>";
-            } else {
-                if (diagnosis.status == "Error") {
-                    diagnostic = "<div class='error-notice'><h3>" + diagnosis.title + "</h3> <p>" + diagnosis.summary + "</p></div>";
-                }
-
-                if (diagnosis.status == "Warning") {
-                    diagnostic = "<div class='warning-notice'><h3>" + diagnosis.title + "</h3> <p>" + diagnosis.summary + "</p></div>";
-                }
-
-                if (diagnosis.status == "OK:Legacy") {
-                    diagnostic = "<div class='legacy-notice'><h3>" + diagnosis.title + "</h3> <p>" + diagnosis.summary + "</p></div>";
-                }
-
-                if (diagnosis.status == "OK:Modern") {
-                    diagnostic = "<div class='modern-notice'><h3>" + diagnosis.title + "</h3> <p>" + diagnosis.summary + "</p></div>";
-                }
-
-                if (diagnosis.status == "OK:ECDSA") {
-                    diagnostic = "<div class='modern-notice'><h3>" + diagnosis.title + "</h3> <p>" + diagnosis.summary + "</p></div>";
-                }
-            }
-
-            var output = "<div class='results'>";
-            output += "<h2>Certificate Chain for " + result.domain + "</h2>";
-            output += "<p class='chain-summary'>" + result.summary + "</p>";
-
-            output += diagnostic;
-
-            for (var i of result.chainItems) {
-                output += "<div class='chain-item'>";
-                output += "<h2>" + i.name + "</h2>";
-                output += "<p><label>Serial</label> " + i.serial + "</p>";
-                output += "<p><label>Issuer</label> " + i.issuer + "</p>";
-                output += "<p><label>Start</label> " + new Date(i.startDate).toDateString() + "</p>";
-                output += "<p><label>Expiry</label> " + new Date(i.expiryDate).toDateString() + "</p>";
-                output += "<p><label>Type</label> " + i.type + "</p>";
-                output += "<p><label>Status</label> " + (
-                    i.status == "OK"
-                    ? "<span class='success'>OK</span>"
-                    : i.status == "Expiring"
-                        ? "<span class='warning'>Expiring</span>"
-                        : i.status == "Expired"
-                            ? "<span class='error'>Expired</span>"
-                            : i.status) + "</p>";
-
-                output += "</div>";
-            }
-
-            document
-                .getElementById("results")
-                .innerHTML = output;
-        }
-
-        function showProgress() {
-            document
-                .getElementById("progress")
-                .style
-                .display = 'block';
-        }
-
-        function hideProgress() {
-            document
-                .getElementById("progress")
-                .style
-                .display = 'none';
-        }
-
-        function checkChain() {
-
-            var domain = document
-                .getElementById("domain")
-                .value;
-            if (!(domain != null && domain.length > 3 && domain.length < 255 && domain.indexOf(".") > -1)) {
-                alert("Check the domain you have entered is valid.");
-                return;
-            }
-
-            if (domain.indexOf("http") == -1) {
-                domain = "https://" + domain;
-            }
-
-            let url = (new URL(domain));
-            domain = url.hostname;
-
-            showProgress();
-            checkDomain(domain, true);
-
-        }
-
-        // warmup call for service
-        function startup() {
-            checkDomain("cloudflare.com", false);
-        }
-    </script>
-</body>
+        else if(e instanceof TypeError || e instanceof SyntaxError) progress.textContent='The checker is unavailable. Try again later.';
+        else progress.textContent=e.message;
+    }finally{button.disabled=false}
+};
+const sharedHost=new URLSearchParams(location.search).get('host');
+if(sharedHost){
+    document.querySelector('#host').value=sharedHost;
+    form.requestSubmit();
+}
+</script>
+</html>
